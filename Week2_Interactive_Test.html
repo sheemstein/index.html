@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 2 Test — EKG 117 & UBC 115</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0D1B2A;
+    --teal: #1B7A8C;
+    --teal-light: #2495A9;
+    --sky: #B6E0E8;
+    --amber: #F4A23A;
+    --amber-dark: #d88a20;
+    --white: #FFFFFF;
+    --off: #F4F8FA;
+    --slate: #4A6172;
+    --muted: #7A9BAD;
+    --red: #E05252;
+    --green: #2DB87C;
+    --card-border: #D0DDE5;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(27,122,140,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 80%, rgba(244,162,58,0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative; z-index: 1;
+    padding: 52px 48px 40px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .header-tag {
+    display: inline-block;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--amber);
+    background: rgba(244,162,58,0.12);
+    border: 1px solid rgba(244,162,58,0.3);
+    padding: 5px 14px; border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--white);
+  }
+  header h1 span { color: var(--teal-light); }
+  .header-sub {
+    margin-top: 10px;
+    font-size: 16px; color: var(--muted); font-weight: 300;
+  }
+  .progress-bar-wrap {
+    margin-top: 28px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 99px; height: 6px; overflow: hidden;
+    max-width: 520px;
+  }
+  .progress-bar-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--teal), var(--amber));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-label {
+    margin-top: 8px; font-size: 13px; color: var(--muted);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    position: relative; z-index: 1;
+    max-width: 820px; margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    margin: 48px 0 22px;
+  }
+  .section-pill {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--navy);
+    padding: 5px 14px; border-radius: 99px;
+  }
+  .section-pill.ekg { background: var(--teal-light); }
+  .section-pill.ubc { background: var(--amber); }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 600;
+    color: var(--muted); letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px;
+    padding: 28px 30px;
+    margin-bottom: 18px;
+    transition: border-color 0.25s, background 0.25s;
+  }
+  .q-card:hover { border-color: rgba(255,255,255,0.16); }
+  .q-card.answered-correct { border-color: var(--green); background: rgba(45,184,124,0.06); }
+  .q-card.answered-wrong { border-color: var(--red); background: rgba(224,82,82,0.06); }
+
+  .q-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 17px; font-weight: 400; line-height: 1.55;
+    color: var(--white); margin-bottom: 20px;
+  }
+  .q-text strong { color: var(--sky); font-weight: 500; }
+
+  /* ── MULTIPLE CHOICE ── */
+  .mc-options { display: grid; gap: 10px; }
+  .mc-option {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 13px 16px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.10);
+    background: rgba(255,255,255,0.03);
+    cursor: pointer; transition: all 0.18s;
+    text-align: left; width: 100%; color: inherit;
+    font-family: inherit; font-size: 15px; line-height: 1.45;
+  }
+  .mc-option:hover:not(:disabled) {
+    border-color: var(--teal-light);
+    background: rgba(27,122,140,0.12);
+  }
+  .mc-option .opt-letter {
+    flex-shrink: 0;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.22);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
+    color: var(--muted);
+    transition: all 0.18s;
+  }
+  .mc-option:hover:not(:disabled) .opt-letter {
+    border-color: var(--teal-light); color: var(--teal-light);
+  }
+  .mc-option.selected { border-color: var(--teal-light); background: rgba(27,122,140,0.15); }
+  .mc-option.selected .opt-letter { background: var(--teal-light); border-color: var(--teal-light); color: #fff; }
+  .mc-option.correct-ans { border-color: var(--green) !important; background: rgba(45,184,124,0.12) !important; }
+  .mc-option.correct-ans .opt-letter { background: var(--green) !important; border-color: var(--green) !important; color: #fff !important; }
+  .mc-option.wrong-ans { border-color: var(--red) !important; background: rgba(224,82,82,0.12) !important; }
+  .mc-option.wrong-ans .opt-letter { background: var(--red) !important; border-color: var(--red) !important; color: #fff !important; }
+  .mc-option:disabled { cursor: default; }
+
+  /* ── TRUE/FALSE ── */
+  .tf-options { display: flex; gap: 12px; }
+  .tf-btn {
+    flex: 1; padding: 14px;
+    border-radius: 10px; border: 1px solid rgba(255,255,255,0.10);
+    background: rgba(255,255,255,0.03);
+    color: inherit; font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 1px;
+    cursor: pointer; transition: all 0.18s; text-align: center;
+  }
+  .tf-btn:hover:not(:disabled) { border-color: var(--teal-light); background: rgba(27,122,140,0.12); color: var(--teal-light); }
+  .tf-btn.selected { border-color: var(--teal-light); background: rgba(27,122,140,0.15); color: var(--teal-light); }
+  .tf-btn.correct-ans { border-color: var(--green) !important; background: rgba(45,184,124,0.12) !important; color: var(--green) !important; }
+  .tf-btn.wrong-ans { border-color: var(--red) !important; background: rgba(224,82,82,0.12) !important; color: var(--red) !important; }
+  .tf-btn:disabled { cursor: default; }
+
+  /* ── FILL IN THE BLANK ── */
+  .fill-wrap { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .fill-input {
+    flex: 1; min-width: 180px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px; padding: 12px 16px;
+    color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 15px;
+    outline: none; transition: border-color 0.18s;
+  }
+  .fill-input:focus { border-color: var(--teal-light); background: rgba(27,122,140,0.08); }
+  .fill-input:disabled { cursor: default; }
+  .fill-input.correct-ans { border-color: var(--green) !important; background: rgba(45,184,124,0.1) !important; color: var(--green) !important; }
+  .fill-input.wrong-ans { border-color: var(--red) !important; background: rgba(224,82,82,0.1) !important; color: var(--red) !important; }
+  .check-btn {
+    padding: 12px 22px; border-radius: 10px;
+    background: var(--teal); border: none;
+    color: white; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    letter-spacing: 1px; cursor: pointer; transition: background 0.18s;
+    white-space: nowrap;
+  }
+  .check-btn:hover:not(:disabled) { background: var(--teal-light); }
+  .check-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    margin-top: 14px; padding: 12px 16px; border-radius: 10px;
+    font-size: 14px; line-height: 1.5; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: rgba(45,184,124,0.12); border: 1px solid rgba(45,184,124,0.3); color: var(--green); }
+  .feedback.wrong { background: rgba(224,82,82,0.12); border: 1px solid rgba(224,82,82,0.3); color: #f88; }
+  .feedback .correct-text { color: rgba(255,255,255,0.7); margin-top: 4px; font-size: 13px; }
+
+  /* ── MATCHING ── */
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col-label {
+    font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .match-term {
+    padding: 11px 14px; border-radius: 8px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    font-size: 14px; margin-bottom: 8px;
+    cursor: pointer; transition: all 0.18s;
+    background: rgba(255,255,255,0.03);
+    user-select: none;
+  }
+  .match-term:hover:not(.matched):not(.disabled) { border-color: var(--amber); background: rgba(244,162,58,0.08); }
+  .match-term.selected { border-color: var(--amber); background: rgba(244,162,58,0.15); color: var(--amber); }
+  .match-term.matched { border-color: var(--green); background: rgba(45,184,124,0.1); color: var(--green); cursor: default; }
+  .match-term.wrong-flash { border-color: var(--red); background: rgba(224,82,82,0.1); }
+  .match-def {
+    padding: 11px 14px; border-radius: 8px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    font-size: 13px; margin-bottom: 8px;
+    transition: all 0.18s;
+    background: rgba(255,255,255,0.03); line-height: 1.4;
+    cursor: pointer;
+  }
+  .match-def:hover:not(.matched):not(.disabled) { border-color: var(--teal-light); background: rgba(27,122,140,0.1); }
+  .match-def.matched { border-color: var(--green); background: rgba(45,184,124,0.1); color: var(--green); cursor: default; }
+  .match-def.wrong-flash { border-color: var(--red); background: rgba(224,82,82,0.1); }
+
+  /* ── SUBMIT BUTTON ── */
+  .submit-section {
+    margin-top: 48px; text-align: center;
+  }
+  .submit-btn {
+    padding: 18px 52px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    border: none; color: white;
+    font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700;
+    letter-spacing: 1px; cursor: pointer;
+    transition: transform 0.18s, box-shadow 0.18s;
+    box-shadow: 0 8px 32px rgba(27,122,140,0.35);
+  }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(27,122,140,0.5); }
+  .submit-btn:active { transform: translateY(0); }
+
+  /* ── RESULTS ── */
+  #results {
+    display: none;
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(13,27,42,0.96);
+    backdrop-filter: blur(12px);
+    align-items: center; justify-content: center;
+  }
+  #results.show { display: flex; }
+  .results-card {
+    background: #111f2e;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px; padding: 52px 52px 44px;
+    max-width: 520px; width: 90%;
+    text-align: center;
+    animation: slideUp 0.4s cubic-bezier(.4,0,.2,1);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .results-grade {
+    font-family: 'Syne', sans-serif;
+    font-size: 80px; font-weight: 800; line-height: 1;
+    margin: 8px 0 4px;
+  }
+  .results-grade.A { color: var(--green); }
+  .results-grade.B { color: #7EC8E3; }
+  .results-grade.C { color: var(--amber); }
+  .results-grade.D, .results-grade.F { color: var(--red); }
+  .results-label {
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .results-score {
+    font-size: 22px; color: var(--white); margin-bottom: 6px;
+  }
+  .results-pct { font-size: 15px; color: var(--muted); margin-bottom: 28px; }
+  .results-breakdown {
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px; padding: 18px 20px;
+    margin-bottom: 28px; text-align: left;
+  }
+  .rb-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 14px;
+  }
+  .rb-row:last-child { border-bottom: none; }
+  .rb-label { color: var(--muted); }
+  .rb-val { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--white); }
+  .results-actions { display: flex; gap: 12px; justify-content: center; }
+  .btn-review {
+    padding: 13px 28px; border-radius: 10px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+    color: var(--white); font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    letter-spacing: 1px; cursor: pointer; transition: all 0.18s;
+  }
+  .btn-review:hover { background: rgba(255,255,255,0.12); }
+  .btn-retake {
+    padding: 13px 28px; border-radius: 10px;
+    background: var(--teal); border: none;
+    color: white; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    letter-spacing: 1px; cursor: pointer; transition: background 0.18s;
+  }
+  .btn-retake:hover { background: var(--teal-light); }
+
+  /* ── STATUS ICON ── */
+  .q-status {
+    float: right; margin-left: 12px;
+    font-size: 18px; line-height: 1;
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 32px 20px 28px; }
+    main { padding: 24px 16px 60px; }
+    .match-grid { grid-template-columns: 1fr; }
+    .results-card { padding: 36px 28px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">Week 2 Assessment</div>
+  <h1>EKG 117 &amp; <span>UBC 115</span></h1>
+  <p class="header-sub">Electrical Impulses · ECG Performance · Urinary System</p>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel">0 of 30 answered</div>
+</header>
+
+<main>
+
+  <!-- ══════════════════════ SECTION: EKG 117 ══════════════════════ -->
+  <div class="section-header">
+    <span class="section-pill ekg">EKG 117</span>
+    <span class="section-title">Electrical Impulses &amp; the Cardiac Cycle</span>
+  </div>
+
+  <!-- Q1 -->
+  <div class="q-card" id="qc1">
+    <div class="q-num">Question 1 <span class="q-status" id="qs1"></span></div>
+    <div class="q-text">On an ECG, a wave that moves <strong>upward</strong> from the baseline is considered:</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(1,'A','C')"><span class="opt-letter">A</span>Negative deflection</button>
+      <button class="mc-option" onclick="answerMC(1,'B','C')"><span class="opt-letter">B</span>Somatic artifact</button>
+      <button class="mc-option" onclick="answerMC(1,'C','C')"><span class="opt-letter">C</span>Positive deflection</button>
+      <button class="mc-option" onclick="answerMC(1,'D','C')"><span class="opt-letter">D</span>Repolarization event</button>
+    </div>
+    <div class="feedback" id="fb1"></div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-card" id="qc2">
+    <div class="q-num">Question 2 <span class="q-status" id="qs2"></span></div>
+    <div class="q-text">During <strong>depolarization</strong>, which of the following occurs?</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(2,'A','B')"><span class="opt-letter">A</span>Cells relax and return to resting state</button>
+      <button class="mc-option" onclick="answerMC(2,'B','B')"><span class="opt-letter">B</span>Atria and ventricles contract, pushing blood into circulation</button>
+      <button class="mc-option" onclick="answerMC(2,'C','B')"><span class="opt-letter">C</span>The T wave is produced</button>
+      <button class="mc-option" onclick="answerMC(2,'D','B')"><span class="opt-letter">D</span>The SA node is deactivated</button>
+    </div>
+    <div class="feedback" id="fb2"></div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-card" id="qc3">
+    <div class="q-num">Question 3 <span class="q-status" id="qs3"></span></div>
+    <div class="q-text">Match each PQRST wave to its correct meaning.</div>
+    <div class="match-grid">
+      <div>
+        <div class="match-col-label">Wave</div>
+        <div class="match-term" id="mt3_P" onclick="selectTerm(3,'P')">P Wave</div>
+        <div class="match-term" id="mt3_QRS" onclick="selectTerm(3,'QRS')">QRS Complex</div>
+        <div class="match-term" id="mt3_T" onclick="selectTerm(3,'T')">T Wave</div>
+      </div>
+      <div>
+        <div class="match-col-label">Meaning</div>
+        <div class="match-def" id="md3_1" onclick="selectDef(3,'1','QRS')">Ventricular depolarization (contraction)</div>
+        <div class="match-def" id="md3_2" onclick="selectDef(3,'2','T')">Ventricular repolarization (relaxation)</div>
+        <div class="match-def" id="md3_3" onclick="selectDef(3,'3','P')">Atrial depolarization (contraction)</div>
+      </div>
+    </div>
+    <div class="feedback" id="fb3"></div>
+  </div>
+
+  <!-- Q4 T/F -->
+  <div class="q-card" id="qc4">
+    <div class="q-num">Question 4 <span class="q-status" id="qs4"></span></div>
+    <div class="q-text">True or False: The <strong>SA node</strong> initiates the electrical impulse that begins the cardiac cycle.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="answerTF(4,'true','true')">TRUE</button>
+      <button class="tf-btn" onclick="answerTF(4,'false','true')">FALSE</button>
+    </div>
+    <div class="feedback" id="fb4"></div>
+  </div>
+
+  <!-- Q5 Fill -->
+  <div class="q-card" id="qc5">
+    <div class="q-num">Question 5 <span class="q-status" id="qs5"></span></div>
+    <div class="q-text">The phase in which cardiac cells relax and prepare for the next heartbeat is called ___________.</div>
+    <div class="fill-wrap">
+      <input class="fill-input" id="fi5" placeholder="Type your answer…" />
+      <button class="check-btn" onclick="checkFill(5,['repolarization'])">Check</button>
+    </div>
+    <div class="feedback" id="fb5"></div>
+  </div>
+
+  <!-- ══════════════════════ SECTION: ECG MACHINES ══════════════════════ -->
+  <div class="section-header">
+    <span class="section-pill ekg">EKG 117</span>
+    <span class="section-title">ECG Machines, Leads &amp; Sensor Placement</span>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-card" id="qc6">
+    <div class="q-num">Question 6 <span class="q-status" id="qs6"></span></div>
+    <div class="q-text">The international calibration standard for ECG machines requires a deflection of <strong>10 mm</strong> in response to how many millivolts?</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(6,'A','B')"><span class="opt-letter">A</span>0.5 mV</button>
+      <button class="mc-option" onclick="answerMC(6,'B','B')"><span class="opt-letter">B</span>1 mV</button>
+      <button class="mc-option" onclick="answerMC(6,'C','B')"><span class="opt-letter">C</span>5 mV</button>
+      <button class="mc-option" onclick="answerMC(6,'D','B')"><span class="opt-letter">D</span>10 mV</button>
+    </div>
+    <div class="feedback" id="fb6"></div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="q-card" id="qc7">
+    <div class="q-num">Question 7 <span class="q-status" id="qs7"></span></div>
+    <div class="q-text">Which ECG lead type records from <strong>midpoint between two limb sensors</strong> to a third limb sensor?</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(7,'A','C')"><span class="opt-letter">A</span>Standard limb leads (I, II, III)</button>
+      <button class="mc-option" onclick="answerMC(7,'B','C')"><span class="opt-letter">B</span>Chest (precordial) leads (V1–V6)</button>
+      <button class="mc-option" onclick="answerMC(7,'C','C')"><span class="opt-letter">C</span>Augmented leads (AVR, AVL, AVF)</button>
+      <button class="mc-option" onclick="answerMC(7,'D','C')"><span class="opt-letter">D</span>All leads simultaneously</button>
+    </div>
+    <div class="feedback" id="fb7"></div>
+  </div>
+
+  <!-- Q8 Fill -->
+  <div class="q-card" id="qc8">
+    <div class="q-num">Question 8 <span class="q-status" id="qs8"></span></div>
+    <div class="q-text">ECG paper moves through the machine at the standard rate of ___________ mm per second.</div>
+    <div class="fill-wrap">
+      <input class="fill-input" id="fi8" placeholder="Type your answer…" />
+      <button class="check-btn" onclick="checkFill(8,['25','25 mm','25mm/sec','25 mm/sec'])">Check</button>
+    </div>
+    <div class="feedback" id="fb8"></div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q-card" id="qc9">
+    <div class="q-num">Question 9 <span class="q-status" id="qs9"></span></div>
+    <div class="q-text">Chest lead <strong>V4</strong> is placed at which anatomical location?</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(9,'A','D')"><span class="opt-letter">A</span>4th intercostal space, right sternal border</button>
+      <button class="mc-option" onclick="answerMC(9,'B','D')"><span class="opt-letter">B</span>Midway between V2 and V4</button>
+      <button class="mc-option" onclick="answerMC(9,'C','D')"><span class="opt-letter">C</span>Left of the anterior axillary fold, in line with V4</button>
+      <button class="mc-option" onclick="answerMC(9,'D','D')"><span class="opt-letter">D</span>5th intercostal space, left of midclavicular line</button>
+    </div>
+    <div class="feedback" id="fb9"></div>
+  </div>
+
+  <!-- Q10 T/F -->
+  <div class="q-card" id="qc10">
+    <div class="q-num">Question 10 <span class="q-status" id="qs10"></span></div>
+    <div class="q-text">True or False: A standard 12-lead ECG uses <strong>12</strong> separate electrode sensors placed on the patient.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="answerTF(10,'true','false')">TRUE</button>
+      <button class="tf-btn" onclick="answerTF(10,'false','false')">FALSE</button>
+    </div>
+    <div class="feedback" id="fb10"></div>
+  </div>
+
+  <!-- ══════════════════════ SECTION: PATIENT PREP & ARTIFACTS ══════════════════════ -->
+  <div class="section-header">
+    <span class="section-pill ekg">EKG 117</span>
+    <span class="section-title">Patient Prep, Artifacts &amp; Evaluating the ECG</span>
+  </div>
+
+  <!-- Q11 -->
+  <div class="q-card" id="qc11">
+    <div class="q-num">Question 11 <span class="q-status" id="qs11"></span></div>
+    <div class="q-text">A patient cannot lie flat due to a back problem. What is the most appropriate alternative position for performing an ECG?</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(11,'A','C')"><span class="opt-letter">A</span>Prone position</button>
+      <button class="mc-option" onclick="answerMC(11,'B','C')"><span class="opt-letter">B</span>Left lateral recumbent position</button>
+      <button class="mc-option" onclick="answerMC(11,'C','C')"><span class="opt-letter">C</span>Semi-Fowler's position</button>
+      <button class="mc-option" onclick="answerMC(11,'D','C')"><span class="opt-letter">D</span>Trendelenburg position</button>
+    </div>
+    <div class="feedback" id="fb11"></div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="q-card" id="qc12">
+    <div class="q-num">Question 12 <span class="q-status" id="qs12"></span></div>
+    <div class="q-text">A wandering baseline on an ECG tracing is most likely caused by:</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(12,'A','B')"><span class="opt-letter">A</span>Patient holding their breath</button>
+      <button class="mc-option" onclick="answerMC(12,'B','B')"><span class="opt-letter">B</span>Poor sensor contact with the skin</button>
+      <button class="mc-option" onclick="answerMC(12,'C','B')"><span class="opt-letter">C</span>Broken lead wires</button>
+      <button class="mc-option" onclick="answerMC(12,'D','B')"><span class="opt-letter">D</span>60-cycle AC interference</button>
+    </div>
+    <div class="feedback" id="fb12"></div>
+  </div>
+
+  <!-- Q13 T/F -->
+  <div class="q-card" id="qc13">
+    <div class="q-num">Question 13 <span class="q-status" id="qs13"></span></div>
+    <div class="q-text">True or False: <strong>Somatic tremor</strong> artifact is caused by a tense or contracting muscle.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="answerTF(13,'true','true')">TRUE</button>
+      <button class="tf-btn" onclick="answerTF(13,'false','true')">FALSE</button>
+    </div>
+    <div class="feedback" id="fb13"></div>
+  </div>
+
+  <!-- Q14 -->
+  <div class="q-card" id="qc14">
+    <div class="q-num">Question 14 <span class="q-status" id="qs14"></span></div>
+    <div class="q-text">Using the <strong>6-second method</strong>, you count 8 P waves across 30 large squares. What is the estimated heart rate?</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(14,'A','C')"><span class="opt-letter">A</span>48 bpm</button>
+      <button class="mc-option" onclick="answerMC(14,'B','C')"><span class="opt-letter">B</span>60 bpm</button>
+      <button class="mc-option" onclick="answerMC(14,'C','C')"><span class="opt-letter">C</span>80 bpm</button>
+      <button class="mc-option" onclick="answerMC(14,'D','C')"><span class="opt-letter">D</span>800 bpm</button>
+    </div>
+    <div class="feedback" id="fb14"></div>
+  </div>
+
+  <!-- Q15 Fill -->
+  <div class="q-card" id="qc15">
+    <div class="q-num">Question 15 <span class="q-status" id="qs15"></span></div>
+    <div class="q-text">A heart rate <strong>greater than 100 bpm</strong> is called ___________.</div>
+    <div class="fill-wrap">
+      <input class="fill-input" id="fi15" placeholder="Type your answer…" />
+      <button class="check-btn" onclick="checkFill(15,['tachycardia'])">Check</button>
+    </div>
+    <div class="feedback" id="fb15"></div>
+  </div>
+
+  <!-- Q16 -->
+  <div class="q-card" id="qc16">
+    <div class="q-num">Question 16 <span class="q-status" id="qs16"></span></div>
+    <div class="q-text">The Holter monitor records cardiac activity while the patient is ambulatory for at least:</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(16,'A','B')"><span class="opt-letter">A</span>4 hours</button>
+      <button class="mc-option" onclick="answerMC(16,'B','B')"><span class="opt-letter">B</span>24 hours</button>
+      <button class="mc-option" onclick="answerMC(16,'C','B')"><span class="opt-letter">C</span>48 hours</button>
+      <button class="mc-option" onclick="answerMC(16,'D','B')"><span class="opt-letter">D</span>72 hours</button>
+    </div>
+    <div class="feedback" id="fb16"></div>
+  </div>
+
+  <!-- ══════════════════════ SECTION: UBC 115 ══════════════════════ -->
+  <div class="section-header">
+    <span class="section-pill ubc">UBC 115</span>
+    <span class="section-title">Urinary System Anatomy &amp; Disorders</span>
+  </div>
+
+  <!-- Q17 -->
+  <div class="q-card" id="qc17">
+    <div class="q-num">Question 17 <span class="q-status" id="qs17"></span></div>
+    <div class="q-text">The <strong>functional unit</strong> of the kidney is called the:</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(17,'A','C')"><span class="opt-letter">A</span>Renal cortex</button>
+      <button class="mc-option" onclick="answerMC(17,'B','C')"><span class="opt-letter">B</span>Glomerulus</button>
+      <button class="mc-option" onclick="answerMC(17,'C','C')"><span class="opt-letter">C</span>Nephron</button>
+      <button class="mc-option" onclick="answerMC(17,'D','C')"><span class="opt-letter">D</span>Renal pelvis</button>
+    </div>
+    <div class="feedback" id="fb17"></div>
+  </div>
+
+  <!-- Q18 Fill -->
+  <div class="q-card" id="qc18">
+    <div class="q-num">Question 18 <span class="q-status" id="qs18"></span></div>
+    <div class="q-text">Urine is approximately <strong>95%</strong> water and <strong>5%</strong> solid substances. The three processes of urine formation are filtration, reabsorption, and ___________.</div>
+    <div class="fill-wrap">
+      <input class="fill-input" id="fi18" placeholder="Type your answer…" />
+      <button class="check-btn" onclick="checkFill(18,['secretion'])">Check</button>
+    </div>
+    <div class="feedback" id="fb18"></div>
+  </div>
+
+  <!-- Q19 Match -->
+  <div class="q-card" id="qc19">
+    <div class="q-num">Question 19 <span class="q-status" id="qs19"></span></div>
+    <div class="q-text">Match each urinary term to its correct definition.</div>
+    <div class="match-grid">
+      <div>
+        <div class="match-col-label">Term</div>
+        <div class="match-term" id="mt19_Dysuria" onclick="selectTerm(19,'Dysuria')">Dysuria</div>
+        <div class="match-term" id="mt19_Hematuria" onclick="selectTerm(19,'Hematuria')">Hematuria</div>
+        <div class="match-term" id="mt19_Nocturia" onclick="selectTerm(19,'Nocturia')">Nocturia</div>
+        <div class="match-term" id="mt19_Anuria" onclick="selectTerm(19,'Anuria')">Anuria</div>
+      </div>
+      <div>
+        <div class="match-col-label">Definition</div>
+        <div class="match-def" id="md19_1" onclick="selectDef(19,'1','Hematuria')">Blood in the urine</div>
+        <div class="match-def" id="md19_2" onclick="selectDef(19,'2','Dysuria')">Painful or difficult urination</div>
+        <div class="match-def" id="md19_3" onclick="selectDef(19,'3','Nocturia')">Excessive urination during the night</div>
+        <div class="match-def" id="md19_4" onclick="selectDef(19,'4','Anuria')">Complete lack of urine production</div>
+      </div>
+    </div>
+    <div class="feedback" id="fb19"></div>
+  </div>
+
+  <!-- Q20 T/F -->
+  <div class="q-card" id="qc20">
+    <div class="q-num">Question 20 <span class="q-status" id="qs20"></span></div>
+    <div class="q-text">True or False: The female urethra is approximately <strong>7 inches</strong> long, making women more prone to UTIs.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="answerTF(20,'true','false')">TRUE</button>
+      <button class="tf-btn" onclick="answerTF(20,'false','false')">FALSE</button>
+    </div>
+    <div class="feedback" id="fb20"></div>
+  </div>
+
+  <!-- Q21 -->
+  <div class="q-card" id="qc21">
+    <div class="q-num">Question 21 <span class="q-status" id="qs21"></span></div>
+    <div class="q-text">Which disorder involves <strong>inflammation of the glomeruli</strong> and hinders the kidney's ability to filter waste?</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(21,'A','C')"><span class="opt-letter">A</span>Cystitis</button>
+      <button class="mc-option" onclick="answerMC(21,'B','C')"><span class="opt-letter">B</span>Pyelonephritis</button>
+      <button class="mc-option" onclick="answerMC(21,'C','C')"><span class="opt-letter">C</span>Glomerulonephritis</button>
+      <button class="mc-option" onclick="answerMC(21,'D','C')"><span class="opt-letter">D</span>Polycystic Kidney Disease</button>
+    </div>
+    <div class="feedback" id="fb21"></div>
+  </div>
+
+  <!-- Q22 -->
+  <div class="q-card" id="qc22">
+    <div class="q-num">Question 22 <span class="q-status" id="qs22"></span></div>
+    <div class="q-text">Lithotripsy is used to treat:</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(22,'A','B')"><span class="opt-letter">A</span>Cystitis</button>
+      <button class="mc-option" onclick="answerMC(22,'B','B')"><span class="opt-letter">B</span>Kidney stones (renal calculi)</button>
+      <button class="mc-option" onclick="answerMC(22,'C','B')"><span class="opt-letter">C</span>Renal failure</button>
+      <button class="mc-option" onclick="answerMC(22,'D','B')"><span class="opt-letter">D</span>Polycystic kidney disease</button>
+    </div>
+    <div class="feedback" id="fb22"></div>
+  </div>
+
+  <!-- Q23 T/F -->
+  <div class="q-card" id="qc23">
+    <div class="q-num">Question 23 <span class="q-status" id="qs23"></span></div>
+    <div class="q-text">True or False: <strong>Diabetes and hypertension</strong> are the two most common causes of chronic renal failure in the United States.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="answerTF(23,'true','true')">TRUE</button>
+      <button class="tf-btn" onclick="answerTF(23,'false','true')">FALSE</button>
+    </div>
+    <div class="feedback" id="fb23"></div>
+  </div>
+
+  <!-- ══════════════════════ SECTION: SPECIMEN COLLECTION ══════════════════════ -->
+  <div class="section-header">
+    <span class="section-pill ubc">UBC 115</span>
+    <span class="section-title">Urine Specimen Collection &amp; Urinalysis</span>
+  </div>
+
+  <!-- Q24 -->
+  <div class="q-card" id="qc24">
+    <div class="q-num">Question 24 <span class="q-status" id="qs24"></span></div>
+    <div class="q-text">Which urine specimen type is the <strong>most concentrated</strong> and preferred for pregnancy testing and cultures?</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(24,'A','C')"><span class="opt-letter">A</span>Random specimen</button>
+      <button class="mc-option" onclick="answerMC(24,'B','C')"><span class="opt-letter">B</span>Two-hour postprandial specimen</button>
+      <button class="mc-option" onclick="answerMC(24,'C','C')"><span class="opt-letter">C</span>First morning specimen</button>
+      <button class="mc-option" onclick="answerMC(24,'D','C')"><span class="opt-letter">D</span>Catheterized specimen</button>
+    </div>
+    <div class="feedback" id="fb24"></div>
+  </div>
+
+  <!-- Q25 Fill -->
+  <div class="q-card" id="qc25">
+    <div class="q-num">Question 25 <span class="q-status" id="qs25"></span></div>
+    <div class="q-text">A urine C&amp;S stands for culture and ___________.</div>
+    <div class="fill-wrap">
+      <input class="fill-input" id="fi25" placeholder="Type your answer…" />
+      <button class="check-btn" onclick="checkFill(25,['sensitivity','sensitivities'])">Check</button>
+    </div>
+    <div class="feedback" id="fb25"></div>
+  </div>
+
+  <!-- Q26 -->
+  <div class="q-card" id="qc26">
+    <div class="q-num">Question 26 <span class="q-status" id="qs26"></span></div>
+    <div class="q-text">When collecting a specimen from a patient with an <strong>indwelling Foley catheter</strong>, where should the sample be obtained?</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(26,'A','B')"><span class="opt-letter">A</span>From the collection bag at the bottom</button>
+      <button class="mc-option" onclick="answerMC(26,'B','B')"><span class="opt-letter">B</span>From the access port on the catheter tubing</button>
+      <button class="mc-option" onclick="answerMC(26,'C','B')"><span class="opt-letter">C</span>By having the patient void normally</button>
+      <button class="mc-option" onclick="answerMC(26,'D','B')"><span class="opt-letter">D</span>Via suprapubic aspiration only</button>
+    </div>
+    <div class="feedback" id="fb26"></div>
+  </div>
+
+  <!-- Q27 T/F -->
+  <div class="q-card" id="qc27">
+    <div class="q-num">Question 27 <span class="q-status" id="qs27"></span></div>
+    <div class="q-text">True or False: Specimen labels should be placed on the <strong>lid</strong> of the collection container.</div>
+    <div class="tf-options">
+      <button class="tf-btn" onclick="answerTF(27,'true','false')">TRUE</button>
+      <button class="tf-btn" onclick="answerTF(27,'false','false')">FALSE</button>
+    </div>
+    <div class="feedback" id="fb27"></div>
+  </div>
+
+  <!-- Q28 -->
+  <div class="q-card" id="qc28">
+    <div class="q-num">Question 28 <span class="q-status" id="qs28"></span></div>
+    <div class="q-text">A two-hour postprandial urine specimen is primarily used to screen for:</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(28,'A','C')"><span class="opt-letter">A</span>Blood in the urine</button>
+      <button class="mc-option" onclick="answerMC(28,'B','C')"><span class="opt-letter">B</span>Bacteria and microorganisms</button>
+      <button class="mc-option" onclick="answerMC(28,'C','C')"><span class="opt-letter">C</span>Glucose spilled into the urine</button>
+      <button class="mc-option" onclick="answerMC(28,'D','C')"><span class="opt-letter">D</span>Kidney stone composition</button>
+    </div>
+    <div class="feedback" id="fb28"></div>
+  </div>
+
+  <!-- Q29 Fill -->
+  <div class="q-card" id="qc29">
+    <div class="q-num">Question 29 <span class="q-status" id="qs29"></span></div>
+    <div class="q-text">The normal color of urine is described as <strong>straw</strong> to ___________-yellow.</div>
+    <div class="fill-wrap">
+      <input class="fill-input" id="fi29" placeholder="Type your answer…" />
+      <button class="check-btn" onclick="checkFill(29,['pale','light','pale yellow'])">Check</button>
+    </div>
+    <div class="feedback" id="fb29"></div>
+  </div>
+
+  <!-- Q30 -->
+  <div class="q-card" id="qc30">
+    <div class="q-num">Question 30 <span class="q-status" id="qs30"></span></div>
+    <div class="q-text">The medication <strong>Pyridium</strong> is known to change the color of urine to:</div>
+    <div class="mc-options">
+      <button class="mc-option" onclick="answerMC(30,'A','C')"><span class="opt-letter">A</span>Green</button>
+      <button class="mc-option" onclick="answerMC(30,'B','C')"><span class="opt-letter">B</span>Brown</button>
+      <button class="mc-option" onclick="answerMC(30,'C','C')"><span class="opt-letter">C</span>Orange</button>
+      <button class="mc-option" onclick="answerMC(30,'D','C')"><span class="opt-letter">D</span>Pink</button>
+    </div>
+    <div class="feedback" id="fb30"></div>
+  </div>
+
+  <!-- ══════════════════════ SUBMIT ══════════════════════ -->
+  <div class="submit-section">
+    <button class="submit-btn" onclick="submitTest()">Submit &amp; Grade Test</button>
+  </div>
+</main>
+
+<!-- RESULTS MODAL -->
+<div id="results">
+  <div class="results-card">
+    <div class="results-label">Your Score</div>
+    <div class="results-grade" id="gradeDisplay"></div>
+    <div class="results-score" id="scoreDisplay"></div>
+    <div class="results-pct" id="pctDisplay"></div>
+    <div class="results-breakdown">
+      <div class="rb-row"><span class="rb-label">EKG 117 (Q1–16)</span><span class="rb-val" id="ekgScore">—</span></div>
+      <div class="rb-row"><span class="rb-label">UBC 115 (Q17–30)</span><span class="rb-val" id="ubcScore">—</span></div>
+      <div class="rb-row"><span class="rb-label">Multiple Choice</span><span class="rb-val" id="mcScore">—</span></div>
+      <div class="rb-row"><span class="rb-label">True / False</span><span class="rb-val" id="tfScore">—</span></div>
+      <div class="rb-row"><span class="rb-label">Fill in the Blank</span><span class="rb-val" id="fillScore">—</span></div>
+      <div class="rb-row"><span class="rb-label">Matching</span><span class="rb-val" id="matchScore">—</span></div>
+    </div>
+    <div class="results-actions">
+      <button class="btn-review" onclick="closeResults()">Review Answers</button>
+      <button class="btn-retake" onclick="retakeTest()">Retake Test</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────
+const answers = {};       // answers[qNum] = { type, correct, given }
+const matchState = {};    // matchState[qNum] = { selectedTerm, matches: {} }
+const TOTAL = 30;
+
+// ── PROGRESS ─────────────────────────────────────────────────
+function updateProgress() {
+  const done = Object.keys(answers).length;
+  document.getElementById('progressFill').style.width = (done / TOTAL * 100) + '%';
+  document.getElementById('progressLabel').textContent = `${done} of ${TOTAL} answered`;
+}
+
+// ── MULTIPLE CHOICE ──────────────────────────────────────────
+const fbMessages = {
+  1:  { c: 'Correct! Upward deflections are positive.', w: 'Incorrect. Upward = positive deflection.' },
+  2:  { c: 'Correct! Depolarization = contraction.', w: 'Incorrect. Depolarization causes atria and ventricles to contract.' },
+  6:  { c: 'Correct! 10 mm per 1 mV is the international standard.', w: 'Incorrect. The standard is 1 mV.' },
+  7:  { c: 'Correct! Augmented leads record from the midpoint.', w: 'Incorrect. Augmented leads (AVR, AVL, AVF) use the midpoint.' },
+  9:  { c: 'Correct! V4 is at the 5th intercostal space, midclavicular.', w: 'Incorrect. V4 = 5th intercostal space, left midclavicular line.' },
+  11: { c: 'Correct! Semi-Fowler\'s is the alternative for patients who cannot lie flat.', w: 'Incorrect. Use semi-Fowler\'s position and document the change.' },
+  12: { c: 'Correct! Poor skin contact causes a wandering baseline.', w: 'Incorrect. Wandering baseline = poor sensor contact with skin.' },
+  14: { c: 'Correct! 8 P waves × 10 = 80 bpm.', w: 'Incorrect. 8 P waves × 10 (30 squares = 6 sec) = 80 bpm.' },
+  16: { c: 'Correct! Holter monitors record for at least 24 hours.', w: 'Incorrect. The minimum recording period is 24 hours.' },
+  17: { c: 'Correct! The nephron is the functional unit of the kidney.', w: 'Incorrect. The nephron is the functional unit.' },
+  21: { c: 'Correct! Glomerulonephritis affects the glomeruli.', w: 'Incorrect. Glomerulonephritis = inflammation of the glomeruli.' },
+  22: { c: 'Correct! Lithotripsy breaks down kidney stones using shock waves.', w: 'Incorrect. Lithotripsy is used for kidney stones.' },
+  24: { c: 'Correct! The first morning specimen is the most concentrated.', w: 'Incorrect. The first morning specimen is most concentrated.' },
+  26: { c: 'Correct! Collect from the access port, not the bag.', w: 'Incorrect. Always collect from the access port, not the collection bag.' },
+  28: { c: 'Correct! Postprandial specimens screen for glucose spill.', w: 'Incorrect. Two-hour postprandial tests screen for glucose in urine.' },
+  30: { c: 'Correct! Pyridium turns urine orange.', w: 'Incorrect. Pyridium changes urine to orange.' },
+};
+
+function answerMC(qNum, chosen, correct) {
+  if (answers[qNum]) return;
+  const opts = document.querySelectorAll(`#qc${qNum} .mc-option`);
+  opts.forEach(btn => btn.disabled = true);
+  const letters = ['A','B','C','D'];
+  const chosenIdx = letters.indexOf(chosen);
+  const correctIdx = letters.indexOf(correct);
+  const isCorrect = chosen === correct;
+  opts[chosenIdx].classList.add(isCorrect ? 'correct-ans' : 'wrong-ans');
+  if (!isCorrect) opts[correctIdx].classList.add('correct-ans');
+  const msg = fbMessages[qNum];
+  showFeedback(qNum, isCorrect, msg ? (isCorrect ? msg.c : msg.w) : '');
+  answers[qNum] = { type: 'mc', correct: isCorrect };
+  document.getElementById(`qc${qNum}`).classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+  document.getElementById(`qs${qNum}`).textContent = isCorrect ? '✓' : '✗';
+  updateProgress();
+}
+
+// ── TRUE / FALSE ──────────────────────────────────────────────
+const tfMessages = {
+  4:  { c: 'Correct! The SA node (sinoatrial node) starts each heartbeat.', w: 'Incorrect. The SA node does initiate the cardiac electrical impulse.' },
+  10: { c: 'Correct! A 12-lead ECG uses only 10 electrodes (leads are calculated, not placed).', w: 'Actually, this is FALSE. A 12-lead ECG uses 10 electrode sensors, not 12.' },
+  13: { c: 'Correct! Somatic tremor = tense or contracting muscle.', w: 'Incorrect. Somatic tremor is caused by muscle tension or contraction.' },
+  20: { c: 'Correct — this is FALSE. The female urethra is ~1.5 inches; the MALE urethra is ~7 inches.', w: 'Incorrect. FALSE — the female urethra is ~1.5 in. The male urethra is ~7 in.' },
+  23: { c: 'Correct! Diabetes and hypertension are the top two causes.', w: 'Incorrect. Diabetes and hypertension are the leading causes of chronic renal failure.' },
+  27: { c: 'Correct — this is FALSE. Labels must NEVER be placed on lids.', w: 'Incorrect. FALSE — labels are placed on the container body, never the lid.' },
+};
+
+function answerTF(qNum, chosen, correct) {
+  if (answers[qNum]) return;
+  const btns = document.querySelectorAll(`#qc${qNum} .tf-btn`);
+  btns.forEach(b => b.disabled = true);
+  const isCorrect = chosen === correct;
+  btns.forEach(b => {
+    const val = b.textContent.trim().toLowerCase() === 'true' ? 'true' : 'false';
+    if (val === chosen) b.classList.add(isCorrect ? 'correct-ans' : 'wrong-ans');
+    if (!isCorrect && val === correct) b.classList.add('correct-ans');
+  });
+  const msg = tfMessages[qNum];
+  showFeedback(qNum, isCorrect, msg ? (isCorrect ? msg.c : msg.w) : '');
+  answers[qNum] = { type: 'tf', correct: isCorrect };
+  document.getElementById(`qc${qNum}`).classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+  document.getElementById(`qs${qNum}`).textContent = isCorrect ? '✓' : '✗';
+  updateProgress();
+}
+
+// ── FILL IN THE BLANK ─────────────────────────────────────────
+function checkFill(qNum, acceptable) {
+  if (answers[qNum]) return;
+  const input = document.getElementById(`fi${qNum}`);
+  const val = input.value.trim().toLowerCase();
+  if (!val) return;
+  const isCorrect = acceptable.some(a => val === a.toLowerCase() || val.includes(a.toLowerCase()));
+  input.disabled = true;
+  input.classList.add(isCorrect ? 'correct-ans' : 'wrong-ans');
+  document.querySelector(`#qc${qNum} .check-btn`).disabled = true;
+  const correctStr = acceptable[0].charAt(0).toUpperCase() + acceptable[0].slice(1);
+  showFeedback(qNum, isCorrect, isCorrect
+    ? `Correct! "${correctStr}" is right.`
+    : `Incorrect. The correct answer is: <strong>${correctStr}</strong>.`
+  );
+  answers[qNum] = { type: 'fill', correct: isCorrect };
+  document.getElementById(`qc${qNum}`).classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+  document.getElementById(`qs${qNum}`).textContent = isCorrect ? '✓' : '✗';
+  updateProgress();
+}
+
+// ── MATCHING ──────────────────────────────────────────────────
+function initMatch(qNum, termIds, totalPairs) {
+  matchState[qNum] = { selectedTerm: null, matches: {}, totalPairs, done: 0 };
+}
+initMatch(3,  ['P','QRS','T'], 3);
+initMatch(19, ['Dysuria','Hematuria','Nocturia','Anuria'], 4);
+
+function selectTerm(qNum, termId) {
+  const state = matchState[qNum];
+  if (!state || state.matches[termId]) return;
+  if (state.selectedTerm) {
+    document.getElementById(`mt${qNum}_${state.selectedTerm}`).classList.remove('selected');
+  }
+  state.selectedTerm = termId;
+  document.getElementById(`mt${qNum}_${termId}`).classList.add('selected');
+}
+
+function selectDef(qNum, defId, correctTerm) {
+  const state = matchState[qNum];
+  if (!state || !state.selectedTerm) return;
+  const termId = state.selectedTerm;
+  const termEl = document.getElementById(`mt${qNum}_${termId}`);
+  const defEl = document.getElementById(`md${qNum}_${defId}`);
+  if (state.matches[termId] || defEl.classList.contains('matched')) return;
+  const isCorrect = termId === correctTerm;
+  state.selectedTerm = null;
+  termEl.classList.remove('selected');
+  if (isCorrect) {
+    termEl.classList.add('matched');
+    defEl.classList.add('matched');
+    state.matches[termId] = defId;
+    state.done++;
+    if (state.done === state.totalPairs) {
+      answers[qNum] = { type: 'match', correct: true };
+      showFeedback(qNum, true, 'All matches correct! Great work.');
+      document.getElementById(`qc${qNum}`).classList.add('answered-correct');
+      document.getElementById(`qs${qNum}`).textContent = '✓';
+      updateProgress();
+      document.querySelectorAll(`#qc${qNum} .match-term, #qc${qNum} .match-def`).forEach(el => el.classList.add('disabled'));
+    }
+  } else {
+    termEl.classList.add('wrong-flash');
+    defEl.classList.add('wrong-flash');
+    setTimeout(() => {
+      termEl.classList.remove('wrong-flash');
+      defEl.classList.remove('wrong-flash');
+    }, 600);
+  }
+}
+
+// ── FEEDBACK DISPLAY ──────────────────────────────────────────
+function showFeedback(qNum, isCorrect, text) {
+  const el = document.getElementById(`fb${qNum}`);
+  el.innerHTML = (isCorrect ? '✓ ' : '✗ ') + text;
+  el.className = `feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+}
+
+// ── SUBMIT & GRADE ────────────────────────────────────────────
+function submitTest() {
+  let total = 0, correct = 0;
+  let ekgC = 0, ekgT = 0, ubcC = 0, ubcT = 0;
+  let mcC = 0, mcT = 0, tfC = 0, tfT = 0, fillC = 0, fillT = 0, matchC = 0, matchT = 0;
+
+  for (let q = 1; q <= TOTAL; q++) {
+    total++;
+    const isEKG = q <= 16;
+    if (isEKG) ekgT++; else ubcT++;
+    const a = answers[q];
+    if (a && a.correct) {
+      correct++;
+      if (isEKG) ekgC++; else ubcC++;
+    }
+    if (a) {
+      if (a.type === 'mc')    { mcT++;    if (a.correct) mcC++; }
+      if (a.type === 'tf')    { tfT++;    if (a.correct) tfC++; }
+      if (a.type === 'fill')  { fillT++;  if (a.correct) fillC++; }
+      if (a.type === 'match') { matchT++; if (a.correct) matchC++; }
+    }
+  }
+
+  const pct = Math.round(correct / total * 100);
+  let grade = 'F';
+  if (pct >= 90) grade = 'A';
+  else if (pct >= 80) grade = 'B';
+  else if (pct >= 70) grade = 'C';
+  else if (pct >= 60) grade = 'D';
+
+  document.getElementById('gradeDisplay').textContent = grade;
+  document.getElementById('gradeDisplay').className = `results-grade ${grade}`;
+  document.getElementById('scoreDisplay').textContent = `${correct} / ${total} correct`;
+  document.getElementById('pctDisplay').textContent = `${pct}% — ${grade === 'A' ? 'Excellent work!' : grade === 'B' ? 'Good job!' : grade === 'C' ? 'Keep studying!' : 'Review the material.'}`;
+  document.getElementById('ekgScore').textContent = `${ekgC} / ${ekgT}`;
+  document.getElementById('ubcScore').textContent = `${ubcC} / ${ubcT}`;
+  document.getElementById('mcScore').textContent = mcT ? `${mcC} / ${mcT}` : '—';
+  document.getElementById('tfScore').textContent = tfT ? `${tfC} / ${tfT}` : '—';
+  document.getElementById('fillScore').textContent = fillT ? `${fillC} / ${fillT}` : '—';
+  document.getElementById('matchScore').textContent = matchT ? `${matchC} / ${matchT}` : '—';
+
+  document.getElementById('results').classList.add('show');
+}
+
+function closeResults() {
+  document.getElementById('results').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function retakeTest() {
+  window.location.reload();
+}
+</script>
+</body>
+</html>
